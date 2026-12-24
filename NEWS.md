@@ -1,3 +1,15 @@
+# caustests 1.1.8
+
+## Calls that gave wrong results
+
+* `caustests()`, tests 1 to 5: a row with a missing value inside the sample was removed, and the periods before and after it were used as consecutive ones. Such data now stop with an error that names the rows, for all seven tests. Rows with missing values at the start or end are removed with a message, with the same results as before.
+* `xtpcmg(model = "pmg", effects = "twoways")`, the spelling of the help page, used two-way demeaning with the standard errors of the one-way model. It now gives the same result as `effects = "twoway"`: the coefficients do not change, the standard errors do. Any other value of `effects` (for example a typing error) was treated as two-way and now stops.
+
+## Input checks
+
+* `xtpcmg()`: missing and infinite values, missing identifiers and repeated pairs of panel and time stop with an error; a period that is missing in every panel gives a warning.
+* Results of all other calls are identical to version 1.1.7.
+
 # caustests 1.1.7
 
 ## Breaking changes

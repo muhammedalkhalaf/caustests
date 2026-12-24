@@ -52,7 +52,8 @@ only (default), \code{2} for demeaning and detrending.}
 the bandwidth directly.}
 
 \item{effects}{Character. For Pooled FM-OLS: \code{"oneway"} (default)
-for one-way demeaning or \code{"twoways"} for two-way demeaning.}
+for one-way demeaning or \code{"twoways"} (also \code{"twoway"}) for
+two-way demeaning. Any other value stops with an error.}
 
 \item{corr_rob}{Logical. For Group-Mean FM-OLS: if \code{TRUE}, use
 cross-sectionally robust VCV. Default is \code{FALSE}.}
@@ -111,6 +112,7 @@ covariance matrix estimation. \emph{Econometrica}, 59(3), 817--858.
 
 de Jong, R.M. and Wagner, M. (2022). Panel cointegrating polynomial
 regressions. \emph{Annals of Applied Statistics}, 16(1), 416--442.
+
 
 Wagner, M. and Reichold, K. (2023). Panel cointegrating polynomial
 regressions. \emph{Econometric Reviews}, 42(9--10), 782--827.

@@ -29,7 +29,8 @@
 #'   (default) uses Andrews (1991) automatic selection. A numeric value sets
 #'   the bandwidth directly.
 #' @param effects Character. For Pooled FM-OLS: \code{"oneway"} (default)
-#'   for one-way demeaning or \code{"twoways"} for two-way demeaning.
+#'   for one-way demeaning or \code{"twoways"} (also \code{"twoway"}) for
+#'   two-way demeaning. Any other value stops with an error.
 #' @param corr_rob Logical. For Group-Mean FM-OLS: if \code{TRUE}, use
 #'   cross-sectionally robust VCV. Default is \code{FALSE}.
 #'
@@ -107,12 +108,32 @@ xtpcmg <- function(data, y, x, panel_id, time_id,
     }
   }
 
+  effects <- match.arg(effects, c("oneway", "twoways", "twoway"))
+  if (effects == "twoways") effects <- "twoway"
+  if (anyNA(data[[panel_id]]) || anyNA(data[[time_id]])) {
+    stop("'panel_id' and 'time_id' must not contain missing values.")
+  }
+  if (anyDuplicated(data[c(panel_id, time_id)]) > 0L) {
+    stop("Some pairs of panel and time occur more than once.")
+  }
+  for (v in c(y, x, controls)) {
+    bad <- which(!is.finite(data[[v]]))
+    if (length(bad)) {
+      stop(sprintf("Variable '%s' has %d missing or infinite value(s) at row(s) %s. A complete balanced panel is needed.",
+                   v, length(bad), paste(utils::head(bad, 10L), collapse = ", ")))
+    }
+  }
+
   data <- data[order(data[[panel_id]], data[[time_id]]), ]
   N    <- length(unique(data[[panel_id]]))
   TT   <- length(unique(data[[time_id]]))
   if (nrow(data) != N * TT) stop("Panel must be strongly balanced.")
   if (N < 2L) stop("At least 2 panel units are required.")
   if (TT < 5L) stop("At least 5 time periods are required.")
+  if (.time_has_gap(data[[time_id]])) {
+    warning("The time variable skips one or more periods in every panel; ",
+            "the observed periods are treated as consecutive.", call. = FALSE)
+  }
 
   Y_mat <- matrix(data[[y]], nrow = TT, ncol = N)
   X_mat <- matrix(data[[x]], nrow = TT, ncol = N)

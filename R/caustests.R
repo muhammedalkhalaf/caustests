@@ -4,7 +4,10 @@
 #' Fourier-based tests (single and cumulative frequency), and quantile
 #' causality tests with bootstrap inference.
 #'
-#' @param data A data frame or matrix with time series variables (columns).
+#' @param data A data frame or matrix with time series variables (columns),
+#'   one row per period in time order. Missing values inside the sample stop
+#'   with an error; rows with missing values at the start or end are removed
+#'   with a message.
 #' @param test Integer 1-7 specifying the test type:
 #'   \itemize{
 #'     \item 1: Toda-Yamamoto (1995)
@@ -151,9 +154,9 @@ caustests <- function(data, test, pmax = 8, ic = 1, nboot = 1000,
     stop("At least 2 variables are required")
   }
   
-  # Remove rows with missing values
-  complete_rows <- complete.cases(data)
-  data <- data[complete_rows, , drop = FALSE]
+  # Lags are taken by row, so a missing value inside the sample is an error
+  if (!is.numeric(data)) stop("all columns of 'data' must be numeric")
+  data <- data[.contiguous_rows(data), , drop = FALSE]
   n_obs <- nrow(data)
   
   if (n_obs < 2 * pmax + 4) {

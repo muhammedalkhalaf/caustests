@@ -17,7 +17,10 @@ caustests(
 )
 }
 \arguments{
-\item{data}{A data frame or matrix with time series variables (columns).}
+\item{data}{A data frame or matrix with time series variables (columns),
+one row per period in time order. Missing values inside the sample stop
+with an error; rows with missing values at the start or end are removed
+with a message.}
 
 \item{test}{Integer 1-7 specifying the test type:
 \itemize{
